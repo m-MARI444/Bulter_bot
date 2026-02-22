@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Butler Bot Pro Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/roslib@1/build/roslib.min.js"></script>
+    <style>
+        :root {
+            --primary: #ffd700;
+            --bg: #0f0f0f;
+            --surface: #1e1e1e;
+            --text: #e0e0e0;
+            --accent: #ff3d00;
+            --success: #00e676;
+            --info: #29b6f6;
+            --border: #333;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        header {
+            grid-column: span 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.4rem;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        #status-display {
+            background: #111;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-bottom: 4px solid var(--success);
+            margin-bottom: 20px;
+        }
+
+        .status-header {
+            font-size: 0.7rem;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .status-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .map-container {
+            position: relative;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            height: 500px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-table {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-table:hover {
+            filter: brightness(1.2);
+        }
+
+        .btn-cancel {
+            background: #333;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .btn-cancel:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-action {
+            background: var(--success);
+            color: #000;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        .queue-box {
+            margin-top: 20px;
+        }
+
+        .queue-item {
+            background: #252525;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            border-left: 3px solid var(--info);
+        }
+
+        .btn-cancel-sm {
+            background: rgba(255, 61, 0, 0.2);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-cancel-sm:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .conn-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .dot {
+            height: 8px;
+            width: 8px;
+            background: #555;
+            border-radius: 50%;
+        }
+
+        .online .dot {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <header>
+            <h1>Butler <span style="color:#fff">Bot Pro</span></h1>
+            <div id="conn-wrap" class="conn-badge">
+                <span class="dot"></span>
+                <span id="conn-status">Disconnected</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div id="status-display">
+                <div class="status-header">Current Mission Phase</div>
+                <div id="mission-state" class="status-text">INITIALIZING...</div>
+            </div>
+
+            <div class="card">
+                <h3>Dispatch Order</h3>
+                <div class="btn-grid">
+                    <button class="btn-table" onclick="sendOrder(1)">T1</button>
+                    <button class="btn-table" onclick="sendOrder(2)">T2</button>
+                    <button class="btn-table" onclick="sendOrder(3)">T3</button>
+                </div>
+                <button class="btn-cancel" style="width:100%; margin-top:10px" onclick="cancelAll()">ABORT ALL
+                    MISSION</button>
+
+                <div style="display: flex; gap: 10px; margin-top: 10px">
+                    <button class="btn-action" style="flex: 1;" onclick="confirmKitchen()">KITCHEN CONFIRM</button>
+                    <button class="btn-action" style="flex: 1; background: var(--info)" onclick="confirmTable()">TABLE
+                        CONFIRM</button>
+                </div>
+            </div>
+
+            <div class="card queue-box">
+                <h3 style="margin-top:0">Order Pipeline</h3>
+                <div style="font-size:0.7rem; color:#888; margin-bottom:10px">ON BOARD (READY)</div>
+                <div id="on-tray-list"></div>
+                <div style="font-size:0.7rem; color:#888; margin:10px 0">PENDING KITCHEN</div>
+                <div id="pending-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ros = new ROSLIB.Ros({ url: 'ws://' + (window.location.hostname || 'localhost') + ':9090' });
+
+        ros.on('connection', () => {
+            document.getElementById('conn-wrap').classList.add('online');
+            document.getElementById('conn-status').innerText = 'System Live';
+        });
+
+        const stateSub = new ROSLIB.Topic({ ros: ros, name: '/butler/mission_state', messageType: 'std_msgs/String' });
+        const poseSub = new ROSLIB.Topic({ ros: ros, name: '/robot_pose', messageType: 'geometry_msgs/Pose' });
+        const pendingSub = new ROSLIB.Topic({ ros: ros, name: '/butler/queue', messageType: 'std_msgs/Int32MultiArray' });
+        const pickedSub = new ROSLIB.Topic({ ros: ros, name: '/butler/picked_queue', messageType: 'std_msgs/Int32MultiArray' });
+
+        const orderPub = new ROSLIB.Topic({ ros: ros, name: '/butler/order', messageType: 'std_msgs/Int32MultiArray' });
+        const cancelPub = new ROSLIB.Topic({ ros: ros, name: '/butler/cancel', messageType: 'std_msgs/Empty' });
+        const cancelTablePub = new ROSLIB.Topic({ ros: ros, name: '/butler/cancel_table', messageType: 'std_msgs/Int32' });
+        const confirmKitchenPub = new ROSLIB.Topic({ ros: ros, name: '/butler/kitchen_confirmation', messageType: 'std_msgs/Bool' });
+        const confirmTablePub = new ROSLIB.Topic({ ros: ros, name: '/butler/table_confirmation', messageType: 'std_msgs/Bool' });
+
+        stateSub.subscribe((m) => {
+            const el = document.getElementById('mission-state');
+            el.innerText = m.data;
+            el.style.color = m.data.includes('ABORT') || m.data.includes('ERROR') || m.data.includes('CANCEL') ? 'var(--accent)' : (m.data.includes('NAV') ? 'var(--info)' : 'var(--success)');
+        });
+
+        pendingSub.subscribe((m) => renderList('pending-list', m.data, '#ffbb00'));
+        pickedSub.subscribe((m) => renderList('on-tray-list', m.data, 'var(--info)'));
+
+        function renderList(id, data, color) {
+            const el = document.getElementById(id);
+            el.innerHTML = data.length ? '' : '<div style="color:#444; font-size:0.8rem">Empty</div>';
+            data.forEach(t => el.innerHTML += `
+               <div class="queue-item" style="border-left-color:${color}">
+                   <span>Table ${t}</span>
+                   <button class="btn-cancel-sm" onclick="cancelTable(${t})">𐄂</button>
+               </div>`);
+        }
+
+        function sendOrder(t) { orderPub.publish(new ROSLIB.Message({ data: [t] })); }
+        function cancelAll() { cancelPub.publish(new ROSLIB.Message({})); }
+        function cancelTable(t) { cancelTablePub.publish(new ROSLIB.Message({ data: t })); }
+        function confirmKitchen() { confirmKitchenPub.publish(new ROSLIB.Message({ data: true })); }
+        function confirmTable() { confirmTablePub.publish(new ROSLIB.Message({ data: true })); }
+
+    </script>
+</body>
+
+</html>

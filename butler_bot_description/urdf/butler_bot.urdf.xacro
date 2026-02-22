@@ -1,0 +1,548 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="butler_bot">
+  <!-- Start GZ or Ignition depending on ROS 2 Version -->
+  <xacro:arg name="is_ignition" default="true"/>
+
+  <!-- Load Simulated or Real Hardware Interfaces -->
+  <xacro:arg name="is_sim" default="true" />
+
+  <!-- Include Gazebo Parameters -->
+  <xacro:include filename="$(find butler_bot_description)/urdf/butler_bot_gazebo.xacro" />
+
+  <!-- Include ros2_control Plugins -->
+  <xacro:include filename="$(find butler_bot_description)/urdf/butler_bot_ros2_control.xacro" />
+
+  <xacro:macro name="default_inertial" params="mass">
+      <inertial>
+          <mass value="${mass}" />
+          <inertia ixx="${mass * 0.01}" ixy="0.0" ixz="0.0" iyy="${mass * 0.01}" iyz="0.0" izz="${mass * 0.01}" />
+      </inertial>
+  </xacro:macro>
+
+  <link name="base_footprint"/>
+
+  <joint
+    name="base_joint"
+    type="fixed">
+    <origin
+      xyz="0.0 0.0 0.0325"
+      rpy="0.0 0 0" />
+    <parent
+      link="base_footprint" />
+    <child
+      link="base_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+
+  <!-- base_link -->
+  <link
+    name="base_link">
+    <xacro:default_inertial mass="10"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.6 0.6 0.6 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.05 0 0.18"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.525 0.46 0.1"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin
+        xyz="0.03 0 0.4"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.64 0.49 0.01"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin
+        xyz="0.02 0 0.595"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.64 0.49 0.01"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin
+        xyz="0.01 0 0.79"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.64 0.49 0.01"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- fl_caster_holder_link -->
+  <link
+    name="fl_caster_holder_link">
+    <xacro:default_inertial mass="10"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/fl_caster_holder_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.647058823529412 0.619607843137255 0.588235294117647 1" />
+      </material>
+    </visual>
+    <!-- Removed mesh collision for performance -->
+  </link>
+  <joint
+    name="fl_caster_holder_joint"
+    type="continuous">
+    <origin
+      xyz="0.215225039750229 0.1771 -0.0145388598876857"
+      rpy="-1.5707963267949 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="fl_caster_holder_link" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+
+  <!-- fl_caster_wheel_link -->
+  <link
+    name="fl_caster_wheel_link">
+    <xacro:default_inertial mass="10"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/fl_caster_wheel_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 1.5714 0" />
+      <geometry>
+        <cylinder length="0.02" radius="0.02525"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="fl_caster_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="-0.0126379418294896 -0.00814162274155295 0"
+      rpy="0.152452190017873 -1.5707963267949 0" />
+    <parent
+      link="fl_caster_holder_link" />
+    <child
+      link="fl_caster_wheel_link" />
+    <axis
+      xyz="1 0 0" />
+  </joint>
+
+  <!-- fr_caster_holder_link -->
+  <link
+    name="fr_caster_holder_link">
+    <xacro:default_inertial mass="10"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/fr_caster_holder_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.647058823529412 0.619607843137255 0.588235294117647 1" />
+      </material>
+    </visual>
+    <!-- Removed mesh collision for performance -->
+  </link>
+  <joint
+    name="fr_caster_holder_joint"
+    type="continuous">
+    <origin
+      xyz="0.214825039750222 -0.177099999999992 -0.0145388598876857"
+      rpy="-1.57079632679486 0 -1.5707963267949" />
+    <parent
+      link="base_link" />
+    <child
+      link="fr_caster_holder_link" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+
+  <!-- fr_caster_wheel_link -->
+  <link
+    name="fr_caster_wheel_link">
+    <xacro:default_inertial mass="10"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/fr_caster_wheel_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 1.5714 0" />
+      <geometry>
+        <cylinder length="0.02" radius="0.02525"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="fr_caster_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="-0.0126379418294887 -0.00814162274155716 0"
+      rpy="0.233129638410502 -1.5707963267949 0" />
+    <parent
+      link="fr_caster_holder_link" />
+    <child
+      link="fr_caster_wheel_link" />
+    <axis
+      xyz="1 0 0" />
+  </joint>
+
+  <!-- bl_caster_holder_link -->
+  <link
+    name="bl_caster_holder_link">
+    <xacro:default_inertial mass="10"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/bl_caster_holder_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.647058823529412 0.619607843137255 0.588235294117647 1" />
+      </material>
+    </visual>
+    <!-- Removed mesh collision for performance -->
+  </link>
+  <joint
+    name="bl_caster_holder_joint"
+    type="continuous">
+    <origin
+      xyz="-0.20600856677299 0.177100000000002 -0.0145388598877"
+      rpy="-1.57079632679486 0 -1.5707963267949" />
+    <parent
+      link="base_link" />
+    <child
+      link="bl_caster_holder_link" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+
+  <!-- bl_caster_wheel_link -->
+  <link
+    name="bl_caster_wheel_link">
+    <xacro:default_inertial mass="10"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/bl_caster_wheel_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 1.5714 0" />
+      <geometry>
+        <cylinder length="0.02" radius="0.02525"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="bl_caster_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="-0.0126379418294879 -0.00814162274155106 0"
+      rpy="1.43676256222585 -1.5707963267949 0" />
+    <parent
+      link="bl_caster_holder_link" />
+    <child
+      link="bl_caster_wheel_link" />
+    <axis
+      xyz="1 0 0" />
+  </joint>
+
+
+  <!-- br_caster_holder_link -->
+  <link
+    name="br_caster_holder_link">
+    <xacro:default_inertial mass="10"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/br_caster_holder_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.647058823529412 0.619607843137255 0.588235294117647 1" />
+      </material>
+    </visual>
+    <!-- Removed mesh collision for performance -->
+  </link>
+  <joint
+    name="br_caster_holder_joint"
+    type="continuous">
+    <origin
+      xyz="-0.206408566772991 -0.177100000000006 -0.014538859887695"
+      rpy="-1.57079632679489 0 -3.08172138398829" />
+    <parent
+      link="base_link" />
+    <child
+      link="br_caster_holder_link" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+
+  <!-- br_caster_wheel_link -->
+  <link
+    name="br_caster_wheel_link">
+    <xacro:default_inertial mass="10"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/br_caster_wheel_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 1.5714 0" />
+      <geometry>
+        <cylinder length="0.02" radius="0.02525"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="br_caster_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="-0.0126379418294893 -0.00814162274154767 0"
+      rpy="0 -1.5707963267949 0" />
+    <parent
+      link="br_caster_holder_link" />
+    <child
+      link="br_caster_wheel_link" />
+    <axis
+      xyz="1 0 0" />
+  </joint>
+
+  <!-- drive_left_link -->
+  <link
+    name="drive_left_link">
+    <xacro:default_inertial mass="200"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/drive_left_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.05 0 0"
+        rpy="0 1.5714 0" />
+      <geometry>
+        <cylinder length="0.05" radius="0.0825"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="drive_left_joint"
+    type="continuous">
+    <origin
+      xyz="-7.34417430403589E-06 0.254110517 0.050"
+      rpy="-0.10097 0 -1.5708" />
+    <parent
+      link="base_link" />
+    <child
+      link="drive_left_link" />
+    <axis
+      xyz="-1 0 0" />
+  </joint>
+
+  <!-- drive_right_link -->
+  <link
+    name="drive_right_link">
+    <xacro:default_inertial mass="200"/>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/drive_right_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.05 0 0"
+        rpy="0 1.5714 0" />
+      <geometry>
+      <cylinder length="0.05" radius="0.0825"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="drive_right_joint"
+    type="continuous">
+    <origin
+      xyz="7.34417430392487E-06 -0.254110517 0.050"
+      rpy="-0.10097 0 1.5708" />
+    <parent
+      link="base_link" />
+    <child
+      link="drive_right_link" />
+    <axis
+      xyz="1 0 0" />
+  </joint>
+
+  <!-- lidar_link -->
+  <link
+    name="lidar_link">
+    <inertial>
+      <origin
+        xyz="0.279194541394812 -1.49381448597552E-05 0.122298548059415"
+        rpy="0 0 0" />
+      <mass
+        value="0.165382751635992" />
+      <inertia
+        ixx="7.88651836105336E-05"
+        ixy="4.84717640920877E-08"
+        ixz="2.18479443959794E-06"
+        iyy="7.51902914938724E-05"
+        iyz="2.88601572510436E-08"
+        izz="0.000109946753058708" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.28 0.0 -0.13"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="file:///$(find butler_bot_description)/meshes/lidar_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 0.4" />
+      </material>
+    </visual>
+    <!-- Removed mesh collision for performance -->
+  </link>
+  <joint
+    name="lidar_joint"
+    type="fixed">
+    <origin
+        xyz="0.2825 0.0 0.13"
+        rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="lidar_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+
+  <!-- imu_plugin -->
+  <link name="imu_link">
+    <xacro:default_inertial mass="2"/>
+    <visual name="">
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="0.05 0.05 0.05"/>
+      </geometry>
+      <material name="">
+        <color rgba="1.0 0.0 0.0 1.0"/>
+        <texture filename=""/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="0.05 0.05 0.05"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <axis xyz="0 0 0" />
+    <origin xyz="0 0 0.26" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+  </joint>
+
+</robot>

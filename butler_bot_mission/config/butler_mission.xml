@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <!-- Always check cancel first (reactive) -->
+    <ReactiveFallback name="Root">
+      <!-- High priority monitor -->
+      <CancelMonitor name="GlobalCancel"/>
+
+      <Sequence name="HandleOrders">
+        <!-- Only trigger the initial Kitchen journey if we actually have orders -->
+        <Fallback name="StartTrigger">
+          <!-- Once we are past IDLE, we stay active until ClearMission resets us back to IDLE -->
+          <ConditionNotIdle name="AlreadyActive"/>
+          <ConditionHasOrders name="HasNewOrders"/>
+        </Fallback>
+
+        <!-- Phase 1: Go to kitchen and pick food -->
+        <Fallback name="KitchenPhase">
+          <Sequence name="KitchenPickup">
+            <SetPhase phase="GOING_KITCHEN"/>
+            <RequestNavTo location="kitchen" label="Kitchen"/>
+            <WaitNavResult name="ToKitchen"/>
+            <WaitInteraction label="Kitchen" timeout="30.0"/>
+            <ProcessQueue mode="KITCHEN_PICKUP"/>
+          </Sequence>
+
+          <!-- If we completely fail to reach the kitchen OR times out, clear pending to prevent infinite loop -->
+          <Sequence name="KitchenCatastrophicFailure">
+            <ProcessQueue mode="CLEAR_PENDING"/>
+          </Sequence>
+        </Fallback>
+
+        <!-- Phase 2: Deliver to all tables -->
+        <TableIterator name="DeliverLoop">
+          <Sequence name="DeliverSingleTable">
+            <SetPhase phase="DELIVERING"/>
+            <RequestNavTo location="current_table" label="Current Table"/>
+            <WaitNavResult name="ToTable"/>
+
+            <Fallback name="TableConfirmation">
+              <WaitInteraction label="Current Table" timeout="10.0"/>
+              <Sequence name="TableFailureRecovery">
+                <ProcessQueue mode="MARK_TABLE_SKIPPED"/>
+              </Sequence>
+            </Fallback>
+          </Sequence>
+        </TableIterator>
+
+        <!-- Phase 3: Return to kitchen if any items were skipped/cancelled -->
+        <Fallback name="CleanupVisit">
+          <ConditionNoSkipped name="AllSuccess"/>
+          <Fallback name="CleanupSoftFail">
+            <Sequence name="ReturnSkippedItems">
+              <SetPhase phase="CLEANUP"/>
+              <RequestNavTo location="kitchen" label="Kitchen (Return Skip)"/>
+              <WaitNavResult name="CleanupToKitchen"/>
+              <WaitInteraction label="Kitchen" timeout="30.0"/>
+            </Sequence>
+            <Success/>
+          </Fallback>
+        </Fallback>
+
+        <!-- Phase 4: Finally go home -->
+        <Sequence name="FinalHomeReturn">
+          <ConditionNoActiveOrders name="CheckDatabase"/>
+          <SetPhase phase="RETURN_HOME"/>
+          <RequestNavTo location="home" label="Home Base"/>
+          <WaitNavResult name="FinalHomeLink"/>
+          <ClearMission/>
+        </Sequence>
+      </Sequence>
+    </ReactiveFallback>
+  </BehaviorTree>
+</root>
